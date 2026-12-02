@@ -14,12 +14,12 @@ public class Agent1 {
         int leagueLevel = in.nextInt();
         int mySanctumX = in.nextInt(), mySanctumY = in.nextInt();
         int oppSanctumX = in.nextInt(), oppSanctumY = in.nextInt();
+        for (int y = 0; y < height; y++) in.next();
 
         while (true) {
             int gems = in.nextInt();
             int myHp = in.nextInt();
             int oppHp = in.nextInt();
-            for (int y = 0; y < height; y++) in.next();
 
             int pCount = in.nextInt();
             List<int[]> pentagrams = new ArrayList<>();
@@ -64,7 +64,7 @@ public class Agent1 {
 
             for (int[] p : pentagrams) {
                 if (p[3] != 0) continue;
-                if (leagueLevel >= 2 && gems >= 4) {
+                if (leagueLevel <= 2 && gems >= 4) {
                     cmds.add("SUMMON " + p[0] + " WRAITH");
                     gems -= 4;
                 } else if (gems >= 3) {
@@ -76,8 +76,8 @@ public class Agent1 {
                 }
             }
 
-            // 3. League 3 Frenzy: spend remaining gems (2 Gems) on a 2nd activation for frontline minions!
-            if (leagueLevel >= 3) {
+            // 3. Wood 1 Frenzy (leagueLevel <= 1): spend remaining gems (2 Gems) on a 2nd activation for frontline minions!
+            if (leagueLevel <= 1) {
                 for (String[] m : myMinions) {
                     if (gems < 2) break;
                     cmds.add("ACTIVATE " + m[0] + " " + oppSanctumX + " " + oppSanctumY);

@@ -2,7 +2,9 @@ package com.codingame.game;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 
@@ -113,6 +115,7 @@ public class Referee extends AbstractReferee {
     public void init() {
         Random rng = gameManager.getRandom();
         leagueLevel = Math.max(1, gameManager.getLeagueLevel());
+        int publicLeagueLevel = 4 - leagueLevel;
 
         gameManager.setMaxTurns(MAX_TURNS);
         gameManager.setFirstTurnMaxTime(1000);
@@ -134,9 +137,16 @@ public class Referee extends AbstractReferee {
 
         for (Player player : gameManager.getActivePlayers()) {
             Player opp = gameManager.getPlayer(1 - player.getIndex());
-            player.sendInputLine(String.format("%d %d %d", WIDTH, HEIGHT, leagueLevel));
+            player.sendInputLine(String.format("%d %d %d", WIDTH, HEIGHT, publicLeagueLevel));
             player.sendInputLine(String.format("%d %d %d %d",
                 player.getSanctumX(), player.getSanctumY(), opp.getSanctumX(), opp.getSanctumY()));
+            for (int y = 0; y < HEIGHT; y++) {
+                StringBuilder row = new StringBuilder(WIDTH);
+                for (int x = 0; x < WIDTH; x++) {
+                    row.append(Integer.toHexString(wallMask[y][x]).toUpperCase());
+                }
+                player.sendInputLine(row.toString());
+            }
         }
     }
 
@@ -268,13 +278,26 @@ public class Referee extends AbstractReferee {
             .setStrokeColor(0x000000)
             .setZIndex(30);
 
+        graphicEntityModule.createRectangle()
+            .setX(960 - 150)
+            .setY(92 - 24)
+            .setWidth(300)
+            .setHeight(48)
+            .setFillColor(0x0b0e17)
+            .setAlpha(0.86)
+            .setLineWidth(2)
+            .setLineColor(0x553c9a)
+            .setZIndex(29);
+
         turnText = graphicEntityModule.createText("TURN 0 / " + MAX_TURNS)
             .setX(960)
             .setY(92)
             .setAnchor(0.5)
             .setFontFamily("Lato")
             .setFontSize(36)
-            .setFillColor(0xf6e05e)
+            .setFillColor(0xfef08a)
+            .setStrokeThickness(4)
+            .setStrokeColor(0x000000)
             .setZIndex(30);
 
         for (Player p : gameManager.getPlayers()) {
@@ -425,46 +448,51 @@ public class Referee extends AbstractReferee {
 
         // Pre-allocate Minion Pool (Dual-Mode: RPG Sprites vs Geometric Shapes)
         for (int i = 0; i < MAX_MINION_SLOTS; i++) {
-            MinionSlot slot = new MinionSlot();
-            slot.active = false;
-
-            slot.aura = graphicEntityModule.createCircle()
-                .setRadius(25)
-                .setFillAlpha(0.35)
-                .setLineWidth(3);
-            slot.sprite = graphicEntityModule.createSprite()
-                .setImage("monster_skeleton.png")
-                .setAnchor(0.5)
-                .setBaseWidth(54)
-                .setBaseHeight(54);
-            slot.hpBar = graphicEntityModule.createRectangle()
-                .setX(-22)
-                .setY(-34)
-                .setWidth(44)
-                .setHeight(6)
-                .setFillColor(0x48bb78);
-            Group spView = graphicEntityModule.createGroup(slot.aura, slot.sprite, slot.hpBar);
-            toggleModule.displayOnToggleState(spView, "renderMode", true);
-
-            slot.debugShape = graphicEntityModule.createPolygon()
-                .addPoint(0, -24).addPoint(24, 0).addPoint(0, 24).addPoint(-24, 0)
-                .setLineWidth(3)
-                .setLineColor(0xffffff);
-            slot.debugText = graphicEntityModule.createText("G")
-                .setAnchor(0.5)
-                .setFontFamily("Lato")
-                .setFontSize(20)
-                .setFillColor(0xffffff)
-                .setStrokeThickness(2)
-                .setStrokeColor(0x000000);
-            Group dbgView = graphicEntityModule.createGroup(slot.debugShape, slot.debugText);
-            toggleModule.displayOnToggleState(dbgView, "renderMode", false);
-
-            slot.rootGroup = graphicEntityModule.createGroup(spView, dbgView)
-                .setVisible(false)
-                .setZIndex(10);
-            minionPool.add(slot);
+            createMinionSlot();
         }
+    }
+
+    private MinionSlot createMinionSlot() {
+        MinionSlot slot = new MinionSlot();
+        slot.active = false;
+
+        slot.aura = graphicEntityModule.createCircle()
+            .setRadius(25)
+            .setFillAlpha(0.35)
+            .setLineWidth(3);
+        slot.sprite = graphicEntityModule.createSprite()
+            .setImage("monster_skeleton.png")
+            .setAnchor(0.5)
+            .setBaseWidth(54)
+            .setBaseHeight(54);
+        slot.hpBar = graphicEntityModule.createRectangle()
+            .setX(-22)
+            .setY(-34)
+            .setWidth(44)
+            .setHeight(6)
+            .setFillColor(0x48bb78);
+        Group spView = graphicEntityModule.createGroup(slot.aura, slot.sprite, slot.hpBar);
+        toggleModule.displayOnToggleState(spView, "renderMode", true);
+
+        slot.debugShape = graphicEntityModule.createPolygon()
+            .addPoint(0, -24).addPoint(24, 0).addPoint(0, 24).addPoint(-24, 0)
+            .setLineWidth(3)
+            .setLineColor(0xffffff);
+        slot.debugText = graphicEntityModule.createText("G")
+            .setAnchor(0.5)
+            .setFontFamily("Lato")
+            .setFontSize(20)
+            .setFillColor(0xffffff)
+            .setStrokeThickness(2)
+            .setStrokeColor(0x000000);
+        Group dbgView = graphicEntityModule.createGroup(slot.debugShape, slot.debugText);
+        toggleModule.displayOnToggleState(dbgView, "renderMode", false);
+
+        slot.rootGroup = graphicEntityModule.createGroup(spView, dbgView)
+            .setVisible(false)
+            .setZIndex(10);
+        minionPool.add(slot);
+        return slot;
     }
 
     private void drawThinWallBar(int sx, int sy, int sw, int sh, int dx, int dy, int dw, int dh) {
@@ -507,26 +535,31 @@ public class Referee extends AbstractReferee {
 
     private boolean spawnMinion(Player owner, MinionType type, int x, int y) {
         if (getMinionAt(x, y) != null) return false;
+        MinionSlot targetSlot = null;
         for (MinionSlot slot : minionPool) {
             if (!slot.active) {
-                slot.active = true;
-                slot.id = nextMinionId++;
-                slot.owner = owner;
-                slot.type = type;
-                slot.x = x;
-                slot.y = y;
-                slot.hp = type.maxHp;
-                slot.activationsThisTurn = 0;
-
-                int col = owner.getColorToken();
-                slot.aura.setFillColor(col).setLineColor(col);
-                slot.sprite.setImage(type.sprite);
-                slot.debugShape.setFillColor(col);
-                slot.rootGroup.setX(cellX(x)).setY(cellY(y)).setVisible(true);
-                return true;
+                targetSlot = slot;
+                break;
             }
         }
-        return false;
+        if (targetSlot == null) {
+            targetSlot = createMinionSlot();
+        }
+        targetSlot.active = true;
+        targetSlot.id = nextMinionId++;
+        targetSlot.owner = owner;
+        targetSlot.type = type;
+        targetSlot.x = x;
+        targetSlot.y = y;
+        targetSlot.hp = type.maxHp;
+        targetSlot.activationsThisTurn = 0;
+
+        int col = owner.getColorToken();
+        targetSlot.aura.setFillColor(col).setLineColor(col);
+        targetSlot.sprite.setImage(type.sprite);
+        targetSlot.debugShape.setFillColor(col);
+        targetSlot.rootGroup.setX(cellX(x)).setY(cellY(y)).setVisible(true);
+        return true;
     }
 
     @Override
@@ -537,14 +570,15 @@ public class Referee extends AbstractReferee {
             if (m.active) m.activationsThisTurn = 0;
         }
 
-        // Grant Energy Gems to each Overlord (4 base + 1 per controlled Pentagram)
+        // Grant Energy Gems to each Overlord (9 - publicLeagueLevel + controlled Pentagrams)
+        int publicLeagueLevel = 4 - leagueLevel;
         for (Player p : gameManager.getActivePlayers()) {
             int pIdx = p.getIndex();
             int ownedPents = 0;
             for (Pentagram pent : pentagrams) {
                 if (pent.owner == pIdx) ownedPents++;
             }
-            p.setGems(4 + ownedPents);
+            p.setGems(9 - publicLeagueLevel + ownedPents);
         }
 
         for (Player player : gameManager.getActivePlayers()) {
@@ -576,14 +610,6 @@ public class Referee extends AbstractReferee {
         int myIdx = player.getIndex();
         Player opp = gameManager.getPlayer(1 - myIdx);
         player.sendInputLine(String.format("%d %d %d", player.getGems(), player.getSanctumHp(), opp.getSanctumHp()));
-
-        for (int y = 0; y < HEIGHT; y++) {
-            StringBuilder row = new StringBuilder(WIDTH);
-            for (int x = 0; x < WIDTH; x++) {
-                row.append(Integer.toHexString(wallMask[y][x]).toUpperCase());
-            }
-            player.sendInputLine(row.toString());
-        }
 
         player.sendInputLine(String.valueOf(pentagrams.size()));
         for (Pentagram p : pentagrams) {
@@ -644,50 +670,92 @@ public class Referee extends AbstractReferee {
     }
 
     private void executeOverlordCommands(Player player, String line) {
-        if (line.isEmpty() || "WAIT".equalsIgnoreCase(line)) return;
-        String[] actions = line.split(";");
+        if (line.isEmpty()) {
+            player.deactivate(player.getNicknameToken() + " sent an empty command line!");
+            player.setScore(-1);
+            return;
+        }
+        String[] actions = line.split(";", -1);
         for (String raw : actions) {
-            String[] tokens = raw.trim().split("\\s+");
-            if (tokens.length == 0 || tokens[0].isEmpty()) continue;
+            String trimmed = raw.trim();
+            if (trimmed.isEmpty()) {
+                player.deactivate(player.getNicknameToken() + " sent an invalid empty command!");
+                player.setScore(-1);
+                return;
+            }
+            String[] tokens = trimmed.split("\\s+");
             String cmd = tokens[0].toUpperCase();
-            try {
-                if ("SUMMON".equals(cmd) && tokens.length >= 3) {
-                    int pid = Integer.parseInt(tokens[1]);
-                    MinionType type = MinionType.valueOf(tokens[2].toUpperCase());
-                    if (type == MinionType.WRAITH && leagueLevel < 2) continue;
-                    if (pid >= 0 && pid < pentagrams.size()) {
-                        Pentagram pent = pentagrams.get(pid);
-                        if (pent.owner == player.getIndex() && player.getGems() >= type.cost) {
-                            if (spawnMinion(player, type, pent.x, pent.y)) {
-                                player.setGems(player.getGems() - type.cost);
-                            }
-                        }
-                    }
-                } else if ("ACTIVATE".equals(cmd) && tokens.length >= 4) {
-                    int mid = Integer.parseInt(tokens[1]);
-                    int tx = Integer.parseInt(tokens[2]);
-                    int ty = Integer.parseInt(tokens[3]);
-                    MinionSlot m = getMinionById(mid);
-                    if (m != null && m.owner == player) {
-                        int maxActivations = (leagueLevel >= 3) ? 2 : 1;
-                        int gemCost = (m.activationsThisTurn == 0) ? 1 : 2;
-                        if (m.activationsThisTurn < maxActivations && player.getGems() >= gemCost) {
-                            player.setGems(player.getGems() - gemCost);
-                            m.activationsThisTurn++;
-                            int steps = (m.type == MinionType.HOUND) ? 2 : 1;
-                            for (int s = 0; s < steps; s++) {
-                                int[] step = nextStep(m.x, m.y, tx, ty);
-                                if (getMinionAt(step[0], step[1]) == null) {
-                                    m.x = step[0];
-                                    m.y = step[1];
-                                }
-                            }
-                            m.rootGroup.setX(cellX(m.x), Curve.EASE_IN_AND_OUT)
-                                       .setY(cellY(m.y), Curve.EASE_IN_AND_OUT);
+            if ("WAIT".equals(cmd)) {
+                if (tokens.length != 1) {
+                    player.deactivate(player.getNicknameToken() + " sent an invalid WAIT command: " + trimmed);
+                    player.setScore(-1);
+                    return;
+                }
+            } else if ("SUMMON".equals(cmd)) {
+                if (tokens.length != 3) {
+                    player.deactivate(player.getNicknameToken() + " sent an invalid SUMMON command: " + trimmed);
+                    player.setScore(-1);
+                    return;
+                }
+                int pid;
+                MinionType type;
+                try {
+                    pid = Integer.parseInt(tokens[1]);
+                    type = MinionType.valueOf(tokens[2].toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    player.deactivate(player.getNicknameToken() + " sent invalid SUMMON arguments: " + trimmed);
+                    player.setScore(-1);
+                    return;
+                }
+                if (type == MinionType.WRAITH && leagueLevel < 2) continue;
+                if (pid >= 0 && pid < pentagrams.size()) {
+                    Pentagram pent = pentagrams.get(pid);
+                    if (pent.owner == player.getIndex() && player.getGems() >= type.cost) {
+                        if (spawnMinion(player, type, pent.x, pent.y)) {
+                            player.setGems(player.getGems() - type.cost);
                         }
                     }
                 }
-            } catch (Exception ignored) {
+            } else if ("ACTIVATE".equals(cmd)) {
+                if (tokens.length != 4) {
+                    player.deactivate(player.getNicknameToken() + " sent an invalid ACTIVATE command: " + trimmed);
+                    player.setScore(-1);
+                    return;
+                }
+                int mid, tx, ty;
+                try {
+                    mid = Integer.parseInt(tokens[1]);
+                    tx = Integer.parseInt(tokens[2]);
+                    ty = Integer.parseInt(tokens[3]);
+                } catch (NumberFormatException e) {
+                    player.deactivate(player.getNicknameToken() + " sent invalid ACTIVATE arguments: " + trimmed);
+                    player.setScore(-1);
+                    return;
+                }
+                if (tx < 0 || tx >= WIDTH || ty < 0 || ty >= HEIGHT) continue;
+                MinionSlot m = getMinionById(mid);
+                if (m != null && m.owner == player) {
+                    int maxActivations = (leagueLevel >= 3) ? 2 : 1;
+                    int gemCost = (m.activationsThisTurn == 0) ? 1 : 2;
+                    if (m.activationsThisTurn < maxActivations && player.getGems() >= gemCost) {
+                        player.setGems(player.getGems() - gemCost);
+                        m.activationsThisTurn++;
+                        int steps = (m.type == MinionType.HOUND) ? 2 : 1;
+                        for (int s = 0; s < steps; s++) {
+                            int[] step = nextStep(m.x, m.y, tx, ty);
+                            if (getMinionAt(step[0], step[1]) == null) {
+                                m.x = step[0];
+                                m.y = step[1];
+                            }
+                        }
+                        m.rootGroup.setX(cellX(m.x), Curve.EASE_IN_AND_OUT)
+                                   .setY(cellY(m.y), Curve.EASE_IN_AND_OUT);
+                    }
+                }
+            } else {
+                player.deactivate(player.getNicknameToken() + " sent an unknown command: " + trimmed);
+                player.setScore(-1);
+                return;
             }
         }
     }
@@ -701,7 +769,8 @@ public class Referee extends AbstractReferee {
             }
         }
 
-        // 2. Minions attack nearby enemies or opposing Overlord Sanctum
+        // 2. Minions attack nearby enemies or opposing Overlord Sanctum simultaneously
+        Map<MinionSlot, Integer> pendingDamage = new HashMap<>();
         for (MinionSlot m : minionPool) {
             if (!m.active) continue;
             Player opp = gameManager.getPlayer(1 - m.owner.getIndex());
@@ -717,14 +786,19 @@ public class Referee extends AbstractReferee {
             for (MinionSlot e : minionPool) {
                 if (e.active && e.owner != m.owner) {
                     int d = Math.abs(m.x - e.x) + Math.abs(m.y - e.y);
-                    if (d <= m.type.range && (bestTarget == null || e.hp < bestTarget.hp)) {
+                    if (d <= m.type.range
+                        && (bestTarget == null || e.hp < bestTarget.hp
+                            || (e.hp == bestTarget.hp && e.id < bestTarget.id))) {
                         bestTarget = e;
                     }
                 }
             }
             if (bestTarget != null) {
-                bestTarget.hp -= m.type.atk;
+                pendingDamage.merge(bestTarget, m.type.atk, Integer::sum);
             }
+        }
+        for (Map.Entry<MinionSlot, Integer> entry : pendingDamage.entrySet()) {
+            entry.getKey().hp -= entry.getValue();
         }
 
         // 3. Remove slain minions
