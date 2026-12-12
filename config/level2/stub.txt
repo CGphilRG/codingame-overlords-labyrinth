@@ -2,7 +2,7 @@ read width:int height:int leagueLevel:int
 read mySanctumX:int mySanctumY:int oppSanctumX:int oppSanctumY:int
 loop height read row:word(16)
 gameloop
-read gems:int mySanctumHp:int oppSanctumHp:int
+read gems:int mySanctumHp:int oppSanctumHp:int myScore:int oppScore:int
 read pentagramCount:int
 loop pentagramCount read pentagramId:int px:int py:int owner:int
 read minionCount:int
@@ -13,8 +13,8 @@ STATEMENT
 Channel Nerdna's dark magic! Spend your Energy Gems each turn to summon Hounds, Guards, and Wraiths on controlled Pentagrams and activate your legions to crush the rival Overlord's Sanctum.
 
 INPUT
-width: Width of the labyrinth (11)
-height: Height of the labyrinth (11)
+width: Width of the labyrinth (9-13, odd)
+height: Height of the labyrinth (9-13, odd)
 leagueLevel: Current Wood division (3=Wood 3, 2=Wood 2, 1=Wood 1)
 mySanctumX: X coordinate of your Overlord Sanctum
 mySanctumY: Y coordinate of your Overlord Sanctum
@@ -24,6 +24,8 @@ row: One row of the static thin-wall labyrinth as uppercase hex digits (0-F: 1=N
 gems: Energy Gems available to spend this turn
 mySanctumHp: Remaining Hit Points (HP) of your Sanctum
 oppSanctumHp: Remaining HP of opponent Sanctum
+myScore: Your current score
+oppScore: Opponent's current score
 pentagramCount: Number of Summoning Pentagrams (5)
 pentagramId: Unique ID of the Pentagram
 px: X coordinate of the Pentagram
@@ -38,4 +40,4 @@ y: Y coordinate of the minion
 hp: Remaining HP of the minion
 
 OUTPUT
-A single line of semicolon-separated commands: SUMMON <pentagramId> <HOUND|GUARD|WRAITH> | ACTIVATE <minionId> <targetX> <targetY> | WAIT
+A single line of semicolon-separated commands: SUMMON <pentagramId> <HOUND|GUARD|WRAITH> | ACTIVATE <minionId> <targetX> <targetY> | WAIT | MSG <text>

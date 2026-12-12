@@ -20,6 +20,8 @@ public class Agent1 {
             int gems = in.nextInt();
             int myHp = in.nextInt();
             int oppHp = in.nextInt();
+            int myScore = in.nextInt();
+            int oppScore = in.nextInt();
 
             int pCount = in.nextInt();
             List<int[]> pentagrams = new ArrayList<>();

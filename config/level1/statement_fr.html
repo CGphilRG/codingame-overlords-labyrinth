@@ -18,38 +18,47 @@
   <div class="statement-section statement-rules">
     <h1><span class="icon icon-rules">&nbsp;</span><span>Règles</span></h1>
     <div class="statement-rules-content">
-      <p>La bataille se déroule dans un labyrinthe à symétrie centrale (rotationnelle) de <const>11</const>&times;<const>11</const> cases toutes praticables (y compris les deux Sanctuaires) et toujours entouré de murs extérieurs sur ses quatre côtés. Les arêtes entre cases peuvent porter des <b>cloisons fines directionnelles</b> (encodées par un masque hexadécimal majuscule <const>0</const>&ndash;<const>F</const> : <const>1</const>=Nord, <const>2</const>=Est, <const>4</const>=Sud, <const>8</const>=Ouest) qui bloquent <b>uniquement les déplacements</b> (la portée des attaques utilise la distance de Manhattan et ignore les cloisons). La coordonnée <var>x</var> augmente vers la droite, <var>y</var> vers le bas, avec <const>(0, 0)</const> en haut à gauche. Deux Sanctuaires d'Overlord (<const>40</const> Points de Vie (PV) chacun, en <const>(1, 5)</const> et <const>(9, 5)</const>) et <const>5</const> Pentagrammes d'Invocation structurent l'arène.</p>
+      <p>La bataille se déroule dans un labyrinthe à symétrie centrale (rotationnelle) de dimensions impaires (<const>9</const>&times;<const>9</const> à <const>13</const>&times;<const>13</const>) entouré de murs extérieurs sur ses quatre côtés. Les coordonnées suivent la convention standard : <var>x</var> augmente vers la droite, <var>y</var> vers le bas, avec <const>(0, 0)</const> en haut à gauche.</p>
+      <p>Le labyrinthe comporte <const>5</const> Pentagrammes d'Invocation, dont <const>2</const> servent également de Sanctuaires d'Overlord. Chaque Sanctuaire possède <const>40</const> Points de Vie (PV) et se trouve en <const>(1, height/2)</const> et <const>(width&minus;2, height/2)</const>. Les <const>3</const> autres Pentagrammes sont répartis équitablement au centre et sur une paire symétrique de flancs.</p>
+      <p>Toutes les cases sont praticables, y compris les deux Sanctuaires. Les arêtes entre cases peuvent contenir des <b>cloisons fines</b> bloquant <b>uniquement les déplacements</b> ; la portée des attaques utilise la distance de Manhattan et ignore les cloisons fines.</p>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Gemmes d'Énergie &amp; Légions de Serviteurs</h3>
-      <p>Au début de chaque tour, chaque Overlord reçoit une réserve de <b>Gemmes d'Énergie</b> égale à <const>9</const> &minus; <var>leagueLevel</var> + nombre de Pentagrammes contrôlés. Les Gemmes non dépensées ne sont pas conservées d'un tour à l'autre. Les ordres d'une ligne de sortie sont traités séquentiellement de gauche à droite (et le Joueur <const>0</const> avant le Joueur <const>1</const>). Vous pouvez émettre plusieurs commandes <action>SUMMON</action> et <action>ACTIVATE</action> au cours d'un même tour tant que vous disposez de Gemmes. <b>ATQ</b> désigne les dégâts infligés par chaque attaque contre un serviteur ennemi ou contre le Sanctuaire adverse :</p>
+      <p>Au début de chaque tour, chaque Overlord reçoit une réserve de <b>Gemmes d'Énergie</b> égale à <const>9</const> &minus; <var>leagueLevel</var> + nombre de Pentagrammes contrôlés. Les Gemmes non dépensées ne sont pas conservées d'un tour à l'autre.</p>
+      <p>Les ordres d'une ligne de sortie sont traités séquentiellement de gauche à droite. Vous pouvez émettre plusieurs commandes au cours d'un même tour tant que vous disposez d'assez de Gemmes pour couvrir leurs coûts.</p>
+      <p>Ici, <b>ATQ</b> désigne les dégâts infligés par chaque attaque contre un serviteur ennemi ou contre le Sanctuaire adverse :</p>
       <ul>
         <li><b><action>SUMMON</action> <var>pentagramId</var> <var>TYPE</var> :</b> Invoque un nouveau serviteur sur un Pentagramme libre que vous contrôlez :
           <ul>
             <li><b><const>HOUND</const></b> (Coût <const>2</const> Gemmes, <const>12</const> PV, <const>6</const> ATQ, Vitesse <const>2</const>, Portée <const>1</const>) : Molosse rapide.</li>
             <li><b><const>GUARD</const></b> (Coût <const>3</const> Gemmes, <const>24</const> PV, <const>8</const> ATQ, Vitesse <const>1</const>, Portée <const>1</const>) : Squelette lourd blindé.</li>
           </ul>
+          <p>Tenter d'invoquer plusieurs serviteurs sur un même Pentagramme durant un tour n'invoque que le premier et ignore les suivants.</p>
         </li>
-        <li><b><action>ACTIVATE</action> <var>minionId</var> <var>targetX</var> <var>targetY</var> (Coût <const>1</const> Gemme, max <const>1</const> activation/tour par serviteur) :</b> Déplace n'importe quel serviteur vous appartenant (<const>HOUND</const> ou <const>GUARD</const>) jusqu'à sa <b>Vitesse</b> pas orthogonaux le long d'un plus court chemin vers (<var>targetX</var>, <var>targetY</var>). Une case ne peut contenir qu'un seul serviteur et les serviteurs ne peuvent pas traverser d'autres serviteurs (un pas bloqué laisse le serviteur sur place).</li>
+        <li><b><action>ACTIVATE</action> <var>minionId</var> <var>targetX</var> <var>targetY</var> (Coût <const>1</const> Gemme, max <const>1</const> activation/tour par serviteur) :</b> Déplace n'importe quel serviteur vous appartenant jusqu'à sa <b>Vitesse</b> pas orthogonaux le long d'un plus court chemin vers (<var>targetX</var>, <var>targetY</var>).
+          <p>Les serviteurs invoqués durant le tour courant ne peuvent pas être activés avant le tour suivant.</p>
+          <p>Si deux serviteurs tentent d'entrer sur la même case ou d'échanger leurs positions, ou si un serviteur tente d'entrer sur une case occupée par un serviteur immobile, ces mouvements sont annulés.</p>
+        </li>
       </ul>
 
-      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Combats de Fin de Tour &amp; Score</h3>
+      <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Ordre de Résolution du Tour &amp; Score</h3>
       <ol>
-        <li><b>Capture des Pentagrammes :</b> Une fois toutes les commandes <action>SUMMON</action> et <action>ACTIVATE</action> résolues, tout Pentagramme occupé par un serviteur vivant (qui termine son mouvement dessus ; un simple passage ne suffit pas) passe sous le contrôle du propriétaire de ce serviteur, remplaçant un contrôle neutre ou ennemi (y compris les Pentagrammes des Sanctuaires). Ce contrôle reste acquis lorsque le serviteur s'éloigne ou meurt.</li>
-        <li><b>Attaques simultanées :</b> Chaque serviteur vivant (y compris les serviteurs non activés ou invoqués ce tour-ci) attaque automatiquement une fois de façon <b>simultanée</b> (cibles et PV évalués avant tout retrait, l'ordre n'empêche jamais un serviteur d'attaquer). Aucun ordre <action>ACTIVATE</action> n'est requis pour attaquer :
+        <li><b>Résolution des commandes :</b> Les commandes <action>SUMMON</action> et <action>ACTIVATE</action> (ainsi que <action>MSG</action>) des deux Overlords sont résolues simultanément. Dans un même tour, les déplacements <action>ACTIVATE</action> s'exécutent simultanément pas à pas avant le placement des serviteurs <action>SUMMON</action> sur les Pentagrammes libres contrôlés.</li>
+        <li><b>Capture des Pentagrammes :</b> Un serviteur occupant un Pentagramme à la fin de la phase précédente le capture pour son propriétaire ; un simple passage ne suffit pas. Une fois capturé, le Pentagramme reste sous son contrôle même si le serviteur s'éloigne ou meurt, jusqu'à ce qu'un serviteur ennemi s'y arrête et transfère le contrôle.</li>
+        <li><b>Attaques simultanées :</b> Chaque serviteur vivant (y compris les serviteurs non activés ou invoqués ce tour-ci) attaque automatiquement une fois de façon <b>simultanée</b> ; tous restent capables d'attaquer même s'ils sont tués durant cette phase, car tous les retraits ont lieu à la phase suivante.
           <ul>
-            <li>Si le Sanctuaire adverse se trouve à distance de Manhattan &le; <b>Portée</b> (<const>1</const>, y compris <const>0</const> sur sa case), le serviteur frappe le Sanctuaire pour <b>ATQ</b> dégâts et rapporte <b>+<const>2 &times; ATQ</const> points</b>.</li>
+            <li>Si le Sanctuaire adverse se trouve à distance de Manhattan &le; <b>Portée</b> (<const>1</const>, y compris <const>0</const> sur sa case et sans être bloqué par les cloisons fines), le serviteur frappe le Sanctuaire pour <b>ATQ</b> dégâts et son propriétaire reçoit <b>+<const>2 &times; ATQ</const> points</b>.</li>
             <li>Sinon, il attaque le serviteur ennemi le plus faible (PV actuels les plus bas ; égalité départagée par le plus petit <var>minionId</var>) à distance de Manhattan &le; <b>Portée</b> (<const>1</const>) pour <b>ATQ</b> dégâts.</li>
           </ul>
         </li>
-        <li><b>Éliminations :</b> Après résolution de toutes les attaques, chaque serviteur dont les PV &le; <const>0</const> est retiré et rapporte <b>+<const>5</const> points</b> à l'Overlord adverse.</li>
-        <li><b>Points de contrôle :</b> Chaque joueur gagne <b>+<const>2</const> points</b> par Pentagramme qu'il contrôle.</li>
-        <li><b>Vérification des Sanctuaires :</b> Les deux Sanctuaires sont vérifiés en fin de résolution complète du tour. Si un seul Sanctuaire atteint <const>0</const> PV, le survivant reçoit <b>+<const>50</const> points</b> et gagne immédiatement. Si les deux Sanctuaires tombent à <const>0</const> PV lors du même tour, la partie s'arrête sans bonus de victoire et le score le plus élevé l'emporte (égalité sinon).</li>
+        <li><b>Éliminations :</b> Après résolution de toutes les attaques, chaque serviteur dont les PV &le; <const>0</const> est retiré et l'Overlord adverse reçoit <b>+<const>5</const> points</b> par élimination.</li>
+        <li><b>Points de contrôle :</b> Chaque Overlord gagne <b>+<const>2</const> points</b> par tour par Pentagramme qu'il contrôle.</li>
+        <li><b>Vérification des Sanctuaires :</b> Les deux Sanctuaires sont vérifiés en fin de résolution complète du tour. Si un seul Sanctuaire atteint <const>0</const> PV, le survivant reçoit <b>+<const>50</const> points</b> et gagne immédiatement. Si les deux Sanctuaires tombent à <const>0</const> PV lors du même tour, la partie s'arrête sans bonus de victoire et l'Overlord au score le plus élevé l'emporte (égalité sinon).</li>
       </ol>
 
       <h3 style="font-size: 16px; font-weight: 700; padding-top: 10px">Commandes Invalides &amp; Inexécutables</h3>
       <ul>
-        <li>Les <b>commandes invalides</b> ne respectent pas la syntaxe attendue (sortie vide, segment vide autour de <const>;</const>, nom d'action inconnu, mauvais nombre d'arguments, identifiant ou coordonnée non entier, ou <var>TYPE</var> inconnu). Une commande invalide disqualifie immédiatement le joueur (score <const>-1</const>) et termine la partie.</li>
-        <li>Les <b>commandes inexécutables</b> ont une syntaxe valide mais leurs conditions d'exécution ne sont pas remplies (Gemmes insuffisantes, <const>WRAITH</const> en Bois 3, <var>pentagramId</var> inconnu/non contrôlé/occupé, <var>minionId</var> inconnu ou ennemi, limite d'activations atteinte, ou coordonnées cibles hors grille). Elles sont ignorées sans pénalité et les commandes suivantes sont exécutées normalement.</li>
+        <li>Les <b>commandes invalides</b> ne respectent pas la syntaxe attendue (sortie vide, segment vide autour de <const>;</const>, nom d'action inconnu, mauvais nombre d'arguments, identifiant ou coordonnée non entier, ou <var>TYPE</var> inconnu). Une commande invalide disqualifie immédiatement votre Overlord (le score devient <const>-1</const>) et termine la partie.</li>
+        <li>Les <b>commandes inexécutables</b> ont une syntaxe valide mais leurs conditions d'exécution ne sont pas remplies (Gemmes insuffisantes, <const>WRAITH</const> en Bois 3, <var>pentagramId</var> inconnu/non contrôlé/occupé, <var>minionId</var> inconnu ou ennemi, serviteur invoqué ce tour-ci, limite d'activations atteinte, ou coordonnées cibles hors grille). Les commandes ignorées ne consomment ni Gemmes ni quota d'activation, n'entraînent aucune pénalité, et les commandes suivantes continuent de s'exécuter.</li>
       </ul>
 
       <div class="statement-victory-conditions">
@@ -63,7 +72,7 @@
         <div class="icon lose"></div>
         <div class="blk">
           <div class="title">Conditions de Défaite</div>
-          <div class="text"><ul style="padding-bottom:0"><li>Votre Sanctuaire est détruit alors que celui de l'adversaire survit, ou vous avez moins de points après <const>100</const> tours.</li><li>Votre programme dépasse le temps imparti ou affiche une commande invalide.</li></ul></div>
+          <div class="text"><ul style="padding-bottom:0"><li>Votre programme dépasse le temps imparti ou affiche une commande invalide.</li></ul></div>
         </div>
       </div>
     </div>
@@ -75,15 +84,15 @@
     <div class="blk">
       <div class="title">Entrées d'Initialisation</div>
       <div class="text">
-        <p><span class="statement-lineno">Ligne 1 :</span> 3 entiers séparés par des espaces <var>width</var>, <var>height</var> et <var>leagueLevel</var>, les dimensions du labyrinthe (<const>11</const>&times;<const>11</const>) et le niveau de la ligue actuelle (<const>3</const>=Bois 3, <const>2</const>=Bois 2, <const>1</const>=Bois 1).</p>
+        <p><span class="statement-lineno">Ligne 1 :</span> 3 entiers séparés par des espaces <var>width</var>, <var>height</var> et <var>leagueLevel</var>, les dimensions du labyrinthe (<const>9</const>&ndash;<const>13</const>, impaires) et le niveau de la ligue actuelle (<const>3</const>=Bois 3, <const>2</const>=Bois 2, <const>1</const>=Bois 1).</p>
         <p><span class="statement-lineno">Ligne 2 :</span> 4 entiers séparés par des espaces <var>mySanctumX</var>, <var>mySanctumY</var>, <var>oppSanctumX</var> et <var>oppSanctumY</var>, les coordonnées de votre Sanctuaire et de celui de votre adversaire.</p>
-        <p><span class="statement-lineno">Les <var>height</var> lignes suivantes :</span> une chaîne de caractères <var>row</var> de longueur <var>width</var> en hexadécimal majuscule (<const>0</const>&ndash;<const>F</const>), chaque caractère encodant les <b>cloisons fines directionnelles</b> statiques de la case (<const>1</const>=Nord, <const>2</const>=Est, <const>4</const>=Sud, <const>8</const>=Ouest).</p>
+        <p><span class="statement-lineno">Les <var>height</var> lignes suivantes :</span> une chaîne de caractères <var>row</var> de longueur <var>width</var> en hexadécimal majuscule (<const>0</const>&ndash;<const>F</const>), chaque caractère encodant les <b>cloisons fines directionnelles</b> statiques sur les bords de cette case (<const>1</const>=Nord, <const>2</const>=Est, <const>4</const>=Sud, <const>8</const>=Ouest).</p>
       </div>
     </div>
     <div class="blk">
       <div class="title">Entrées pour un Tour de Jeu</div>
       <div class="text">
-        <p><span class="statement-lineno">Ligne 1 :</span> 3 entiers séparés par des espaces <var>gems</var>, <var>mySanctumHp</var> et <var>oppSanctumHp</var>, vos Gemmes d'Énergie disponibles pour ce tour et les PV restants des deux Sanctuaires.</p>
+        <p><span class="statement-lineno">Ligne 1 :</span> 5 entiers séparés par des espaces <var>gems</var>, <var>mySanctumHp</var>, <var>oppSanctumHp</var>, <var>myScore</var> et <var>oppScore</var>, vos Gemmes d'Énergie disponibles pour ce tour, les PV restants des deux Sanctuaires et les scores actuels des deux Overlords.</p>
         <p><span class="statement-lineno">Ligne suivante :</span> un entier <var>pentagramCount</var>, le nombre de Pentagrammes d'Invocation (<const>5</const>).</p>
         <p><span class="statement-lineno">Les <var>pentagramCount</var> lignes suivantes :</span> 4 entiers séparés par des espaces <var>pentagramId</var>, <var>px</var>, <var>py</var> et <var>owner</var> :</p>
         <ul>
@@ -107,17 +116,20 @@
       <div class="text">
         <p><span class="statement-lineno">Une seule ligne</span> contenant une ou plusieurs commandes séparées par un point-virgule (<const>;</const>), ou <action>WAIT</action> :</p>
         <ul>
-          <li><action>SUMMON</action> <var>pentagramId</var> <var>TYPE</var> pour invoquer un serviteur de type <var>TYPE</var> (<const>HOUND</const> ou <const>GUARD</const>) sur votre Pentagramme libre <var>pentagramId</var> (tenter d'invoquer plusieurs serviteurs sur un même Pentagramme durant un tour n'invoque que le premier et ignore les suivants).</li>
+          <li><action>SUMMON</action> <var>pentagramId</var> <var>TYPE</var> pour invoquer un serviteur de type <var>TYPE</var> (<const>HOUND</const> ou <const>GUARD</const>) sur votre Pentagramme libre <var>pentagramId</var>.</li>
           <li><action>ACTIVATE</action> <var>minionId</var> <var>targetX</var> <var>targetY</var> pour déplacer votre serviteur <var>minionId</var> vers (<var>targetX</var>, <var>targetY</var>).</li>
-          <li><action>WAIT</action> pour terminer votre tour sans dépenser de Gemmes.</li>
+          <li><action>MSG</action> <var>text</var> pour afficher un message optionnel sur votre panneau (jusqu'à <const>28</const> caractères, coût <const>0</const> Gemme).</li>
+          <li><action>WAIT</action> pour ne rien faire (ignoré si d'autres commandes sont soumises).</li>
         </ul>
-        <p>Vous pouvez envoyer plusieurs commandes <action>SUMMON</action> et <action>ACTIVATE</action> au cours du même tour tant que vos Gemmes le permettent.<br>Exemple : <action>ACTIVATE</action> <var>0</var> <var>9</var> <var>5</var> ; <action>SUMMON</action> <var>0</var> <var>GUARD</var></p>
+        <p>Vous pouvez envoyer plusieurs commandes au cours du même tour tant que vous disposez d'assez de Gemmes pour couvrir leurs coûts.</p>
+        <p><span class="statement-lineno">Exemple :</span> <code>ACTIVATE 0 9 5 ; SUMMON 0 GUARD ; MSG Attaque !</code></p>
       </div>
     </div>
     <div class="blk">
       <div class="title">Contraintes</div>
       <div class="text">
-        <var>width</var> = <const>11</const>, <var>height</var> = <const>11</const><br>
+        <var>width</var> &isin; {<const>9</const>, <const>11</const>, <const>13</const>}<br>
+        <var>height</var> &isin; {<const>9</const>, <const>11</const>, <const>13</const>}<br>
         <var>pentagramCount</var> = <const>5</const><br>
         Temps de réponse pour le premier tour &le; <const>1000</const> ms<br>
         Temps de réponse par tour &le; <const>50</const> ms<br>
